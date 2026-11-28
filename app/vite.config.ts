@@ -13,7 +13,6 @@ export default defineConfig({
         study: resolve(import.meta.dirname, 'study/index.html'),
         analysis: resolve(import.meta.dirname, 'analysis/index.html'),
         play: resolve(import.meta.dirname, 'play/index.html'),
-        verify: resolve(import.meta.dirname, 'verify/index.html'),
       },
     },
   },

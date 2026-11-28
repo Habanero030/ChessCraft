@@ -4,7 +4,7 @@ import type { PageKey } from './Shell';
 // The chess features live in small page modules that build their own board
 // markup and wire up their controls. Loading them after React has placed the
 // empty page frame keeps all of that behaviour intact.
-export function PageLoader({ page }: { page: Exclude<PageKey, 'verify'> }) {
+export function PageLoader({ page }: { page: PageKey }) {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {

@@ -1,4 +1,4 @@
-const PREFIX = 'openboard.';
+const PREFIX = 'chesscraft.';
 
 export function readStore(key, fallback) {
   try {

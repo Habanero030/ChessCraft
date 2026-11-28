@@ -2,6 +2,7 @@ import { Chess } from 'chess.js';
 import { pieceSVG } from './pieces.js';
 
 const FILES = 'abcdefgh';
+const DRAG_THRESHOLD = 5;
 
 export class Chessboard {
   constructor(element, options = {}) {
@@ -23,10 +24,17 @@ export class Chessboard {
     this.lastMove = options.lastMove || null;
     this.interactive = this.options.interactive;
     this.moveSide = this.options.moveSide;
+    this.drag = null;
+    this.suppressClickUntil = 0;
+
+    this.onDragMove = (event) => this.handleDragMove(event);
+    this.onDragEnd = (event) => this.handleDragEnd(event, true);
+    this.onDragCancel = (event) => this.handleDragEnd(event, false);
 
     this.el.classList.add('board');
     if (this.interactive) this.el.classList.add('board-interactive');
     this.el.addEventListener('click', (event) => this.handleClick(event));
+    this.el.addEventListener('pointerdown', (event) => this.handlePointerDown(event));
     this.render();
   }
 
@@ -39,7 +47,18 @@ export class Chessboard {
     this.selected = null;
     this.legalTargets.clear();
     this.lastMove = lastMove;
+    this.cancelDrag(false);
     this.render();
+  }
+
+  // Used for scripted replies without changing the caller's own game state.
+  playMove(from, to, promotion = 'q') {
+    const move = this.game.move({ from, to, promotion });
+    if (!move) return null;
+    this.clearSelection();
+    this.lastMove = { from: move.from, to: move.to };
+    this.render();
+    return move;
   }
 
   setInteractive(enabled, side = null) {
@@ -47,6 +66,7 @@ export class Chessboard {
     this.moveSide = side;
     this.el.classList.toggle('board-interactive', this.interactive);
     if (!this.interactive) {
+      this.cancelDrag(false);
       this.selected = null;
       this.legalTargets.clear();
     }
@@ -62,61 +82,203 @@ export class Chessboard {
     return this.options.orientation;
   }
 
+  canSelect(piece) {
+    return Boolean(piece && piece.color === this.game.turn() &&
+      (!this.moveSide || piece.color === this.moveSide));
+  }
+
+  select(square) {
+    this.selected = square;
+    this.legalTargets = new Set(
+      this.game.moves({ square, verbose: true }).map((move) => move.to),
+    );
+  }
+
+  clearSelection() {
+    this.selected = null;
+    this.legalTargets.clear();
+  }
+
   handleClick(event) {
-    if (!this.interactive) return;
-    const squareEl = event.target.closest('.square');
-    if (!squareEl) return;
-    const square = squareEl.dataset.square;
+    if (!this.interactive || Date.now() < this.suppressClickUntil) {
+      this.suppressClickUntil = 0;
+      return;
+    }
+    const square = this.squareFromEvent(event);
     if (!square) return;
 
     if (this.selected === square) {
-      this.selected = null;
-      this.legalTargets.clear();
+      this.clearSelection();
       this.render();
       return;
     }
 
     if (this.selected && this.legalTargets.has(square)) {
-      const candidate = this.game
-        .moves({ square: this.selected, verbose: true })
-        .find((move) => move.to === square);
-      if (candidate) {
-        const previousFen = this.game.fen();
-        const move = this.game.move({
-          from: this.selected,
-          to: square,
-          promotion: candidate.promotion || 'q',
-        });
-        this.selected = null;
-        this.legalTargets.clear();
-        this.lastMove = { from: move.from, to: move.to };
-
-        const result = this.options.onMove ? this.options.onMove(move, this.game) : true;
-        if (result === false) {
-          this.game.load(previousFen);
-          this.lastMove = null;
-          this.el.classList.remove('board-wrong');
-          void this.el.offsetWidth;
-          this.el.classList.add('board-wrong');
-        }
-        this.render();
-        return;
-      }
+      if (this.commitMove(this.selected, square)) return;
     }
 
     const piece = this.game.get(square);
-    const canMove = piece && piece.color === this.game.turn() &&
-      (!this.moveSide || piece.color === this.moveSide);
-    if (canMove) {
-      this.selected = square;
-      this.legalTargets = new Set(
-        this.game.moves({ square, verbose: true }).map((move) => move.to),
-      );
+    if (this.canSelect(piece)) {
+      this.select(square);
     } else {
-      this.selected = null;
-      this.legalTargets.clear();
+      this.clearSelection();
     }
     this.render();
+  }
+
+  commitMove(from, to) {
+    const candidate = this.game
+      .moves({ square: from, verbose: true })
+      .find((move) => move.to === to);
+    if (!candidate) return false;
+
+    const previousFen = this.game.fen();
+    const move = this.game.move({
+      from,
+      to,
+      promotion: candidate.promotion || 'q',
+    });
+    this.clearSelection();
+    this.lastMove = { from: move.from, to: move.to };
+
+    const result = this.options.onMove ? this.options.onMove(move, this.game) : true;
+    if (result === false) {
+      this.game.load(previousFen);
+      this.lastMove = null;
+      this.el.classList.remove('board-wrong');
+      void this.el.offsetWidth;
+      this.el.classList.add('board-wrong');
+    }
+    this.render();
+    return true;
+  }
+
+  // A piece may be picked up with a mouse, pen or finger. The move is only
+  // committed when it is released over one of the same legal targets shown
+  // by the grey dots; every other square simply snaps the piece back.
+  handlePointerDown(event) {
+    if (!this.interactive || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    const square = this.squareFromEvent(event);
+    if (!square) return;
+
+    const wasSelected = this.selected === square;
+    const piece = this.game.get(square);
+    if (!wasSelected && !this.canSelect(piece)) return;
+
+    if (!wasSelected) {
+      this.select(square);
+      this.render();
+    }
+
+    this.drag = {
+      from: square,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+      ghost: null,
+      hovered: null,
+    };
+    window.addEventListener('pointermove', this.onDragMove, { passive: false });
+    window.addEventListener('pointerup', this.onDragEnd);
+    window.addEventListener('pointercancel', this.onDragCancel);
+  }
+
+  handleDragMove(event) {
+    const drag = this.drag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+
+    if (!drag.moved) {
+      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+      if (distance < DRAG_THRESHOLD) return;
+      drag.moved = true;
+      event.preventDefault();
+
+      const piece = this.game.get(drag.from);
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.innerHTML = piece ? pieceSVG(piece.color, piece.type) : '';
+      this.el.appendChild(ghost);
+      drag.ghost = ghost;
+      const fromSquare = this.el.querySelector(`[data-square="${drag.from}"]`);
+      if (fromSquare) fromSquare.classList.add('dragging');
+    }
+
+    event.preventDefault();
+    const rect = this.el.getBoundingClientRect();
+    const size = rect.width / 8;
+    drag.ghost.style.width = `${size}px`;
+    drag.ghost.style.height = `${size}px`;
+    drag.ghost.style.transform =
+      `translate(${event.clientX - rect.left - size / 2}px, ${event.clientY - rect.top - size / 2}px)`;
+
+    const target = this.squareFromClient(event.clientX, event.clientY);
+    if (drag.hovered !== target) {
+      if (drag.hovered) {
+        this.el.querySelector(`[data-square="${drag.hovered}"]`)?.classList.remove('legal-hover');
+      }
+      drag.hovered = target;
+      if (target && this.legalTargets.has(target)) {
+        this.el.querySelector(`[data-square="${target}"]`)?.classList.add('legal-hover');
+      }
+    }
+  }
+
+  handleDragEnd(event, commit) {
+    const drag = this.drag;
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    const target = this.squareFromClient(event.clientX, event.clientY);
+    const shouldCommit = commit && drag.moved && target && this.legalTargets.has(target);
+    const from = drag.from;
+
+    this.cancelDrag(true);
+    // The browser also fires click after pointerup. Ignore that one click so a
+    // tap that selected the piece is not immediately treated as a de-selection.
+    this.suppressClickUntil = Date.now() + 350;
+
+    if (shouldCommit) {
+      this.commitMove(from, target);
+    } else {
+      this.render();
+    }
+  }
+
+  cancelDrag(keepListeners = false) {
+    if (!this.drag) return;
+    if (!keepListeners) {
+      window.removeEventListener('pointermove', this.onDragMove);
+      window.removeEventListener('pointerup', this.onDragEnd);
+      window.removeEventListener('pointercancel', this.onDragCancel);
+    }
+    this.drag.ghost?.remove();
+    if (this.drag.hovered) {
+      this.el.querySelector(`[data-square="${this.drag.hovered}"]`)?.classList.remove('legal-hover');
+    }
+    this.el.querySelector('.square.dragging')?.classList.remove('dragging');
+    this.drag = null;
+    if (keepListeners) {
+      window.removeEventListener('pointermove', this.onDragMove);
+      window.removeEventListener('pointerup', this.onDragEnd);
+      window.removeEventListener('pointercancel', this.onDragCancel);
+    }
+  }
+
+  squareFromEvent(event) {
+    const squareEl = event.target.closest?.('.square');
+    return squareEl?.dataset.square || null;
+  }
+
+  squareFromClient(clientX, clientY) {
+    const rect = this.el.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+    const white = this.options.orientation === 'white';
+    const col = Math.min(7, Math.floor((x / rect.width) * 8));
+    const row = Math.min(7, Math.floor((y / rect.height) * 8));
+    const fileIndex = white ? col : 7 - col;
+    const rankIndex = white ? 7 - row : row;
+    return FILES[fileIndex] + (rankIndex + 1);
   }
 
   render() {

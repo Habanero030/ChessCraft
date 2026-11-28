@@ -6,7 +6,7 @@ import { readStore, writeStore } from '../lib/storage.js';
 
 const GLYPH = { p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚' };
 const START_TIME = 300;
-const CHANNEL_NAME = 'openboard-anonymous-duel';
+const CHANNEL_NAME = 'chesscraft-anonymous-duel';
 
 let mode = readStore('play.mode', 'friend');
 let game = new Chess();

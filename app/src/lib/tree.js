@@ -219,7 +219,7 @@ export function exportPgn(root, headers = {}) {
   const date = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
   const fields = {
     Event: headers.Event || 'Analysis',
-    Site: headers.Site || 'OpenBoard',
+    Site: headers.Site || 'ChessCraft',
     Date: headers.Date || date,
     Round: headers.Round || '-',
     White: headers.White || 'White',

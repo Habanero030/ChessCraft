@@ -1,20 +1,10 @@
-import { useEffect } from 'react';
-import { Shell, type PageKey } from './components/Shell';
+import { Shell } from './components/Shell';
 import { PageLoader } from './components/PageLoader';
-import { VerifyPage } from './components/VerifyPage';
 
-export function App({ page }: { page: PageKey }) {
-  useEffect(() => {
-    document.body.classList.toggle('verify-page', page === 'verify');
-    return () => document.body.classList.remove('verify-page');
-  }, [page]);
-
-  if (page === 'verify') return <VerifyPage />;
-
-  const narrow = page === 'play';
+export function App({ page }: { page: Parameters<typeof Shell>[0]['page'] }) {
   return (
     <Shell page={page}>
-      <main id={page} className={`page${narrow ? ' page-narrow' : ''}`} />
+      <main id={page} className={`page${page === 'play' ? ' page-narrow' : ''}`} />
       <PageLoader page={page} />
     </Shell>
   );

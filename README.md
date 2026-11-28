@@ -11,7 +11,9 @@ A ChessBase-inspired chess database, notation and analysis workspace that runs e
 - **Database window** with a game list, document tabs, recent files, and drag-and-drop file opening.
 - **Openings Book tab** with move statistics calculated from the games loaded in the current window.
 - **Analysis board** with SAN move entry, FEN loading, promotion/delete of moves, and a compact toolstrip.
-- **Focused scope**: the Play page, local opponents, clocks, and tab-to-tab multiplayer have been removed. The app is centred on files, databases, notation and analysis. Home and Studies remain for orientation and study-line review.
+- **Direct start**: the site root opens the Database window; there is no welcome page.
+- **Adjustable chrome**: the titlebar buttons `Tabs` and `Menu` hide or show the window tabs and menu bar; the choice is remembered locally.
+- **Focused scope**: the Play and Home pages, local opponents, clocks, and tab-to-tab multiplayer have been removed. The app is centred on files, databases, notation and analysis. Studies remains for saved study lines.
 
 ## Development
 

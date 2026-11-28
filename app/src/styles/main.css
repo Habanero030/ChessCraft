@@ -1429,10 +1429,11 @@ select {
 }
 
 .cb-titlebar {
+  position: relative;
   height: 34px;
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   padding: 0 8px 0 12px;
   background: linear-gradient(#ffffff, #e7edf3);
   border-bottom: 1px solid #c3d0dc;
@@ -1452,6 +1453,29 @@ select {
   font-size: 18px;
   line-height: 1;
   color: #8b5a2b;
+}
+
+.cb-chrome-toggles {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 3px;
+}
+
+.cb-chrome-toggles button {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid #b7c7d6;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #657383;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.cb-chrome-toggles button.active {
+  border-color: #87b8e6;
+  background: #e4f0fb;
+  color: #145fa8;
 }
 
 .cb-window-tabs {
@@ -1604,7 +1628,7 @@ select {
 .cb-mobile-nav {
   position: absolute;
   right: 8px;
-  top: 40px;
+  top: 34px;
   display: flex;
   flex-direction: column;
   min-width: 150px;
@@ -1630,8 +1654,8 @@ select {
 .cb-workspace {
   display: grid;
   grid-template-columns: 268px minmax(460px, 1fr) 360px;
-  height: calc(100vh - 122px);
-  min-height: 620px;
+  height: calc(100vh - var(--header-h, 78px));
+  min-height: 0;
   background: var(--bg);
 }
 
@@ -1934,7 +1958,7 @@ select {
 
 .cb-board-shell {
   width: 100%;
-  max-width: 640px;
+  max-width: min(720px, calc(100vh - 240px));
 }
 
 .cb-player-strip {

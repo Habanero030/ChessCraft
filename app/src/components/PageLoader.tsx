@@ -8,7 +8,6 @@ export function PageLoader({ page }: { page: PageKey }) {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      if (page === 'home') await import('../pages/home.js');
       if (page === 'study') await import('../pages/study.js');
       if (page === 'analysis') await import('../pages/analysis.js');
       if (cancelled) return;

@@ -1,12 +1,10 @@
-/* Type and spacing scale from the saved visitor-view evidence, kept as
-   project theme tokens. The chess pages use the estimated palette below. */
+/* Palette sampled from the Fritz 16 manual screenshots extracted from the
+   DVD: light blue-grey chrome, saturated blue selection, warm wooden board. */
 :root {
-  --capture-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-  --capture-mono: monospace;
-  --capture-ink: #313131;
-  --capture-link: #0000ee;
+  --capture-font: "Segoe UI", Tahoma, Geneva, Verdana, Arial, sans-serif;
+  --capture-mono: Consolas, "Courier New", monospace;
+  --capture-ink: #2c3034;
+  --capture-link: #2c95fe;
   --capture-bg: #ffffff;
   --capture-fs-12: 12px;
   --capture-fs-16: 16px;
@@ -19,29 +17,27 @@
   --capture-content: 960px;
 }
 
-/* Estimated chess-site theme. Not measured from the live site: the capture
-   never reached the site itself. The board and pieces follow the requested
-   cleaner, beige-brown chess-site look. */
 :root {
-  --bg: #161512;
-  --bg-deep: #110f0e;
-  --bg-raised: #1c1b1a;
-  --panel: #262421;
-  --panel-2: #302e2b;
-  --panel-3: #3d3a36;
-  --line: #3a3733;
-  --line-soft: #2e2b28;
-  --text: #e8e6e3;
-  --text-soft: #c7c4bf;
-  --muted: #a09d98;
-  --accent: #81b64c;
-  --accent-strong: #699c39;
-  --accent-ink: #1a2510;
-  --blue: #5b9bd5;
-  --amber: #e5a93c;
-  --red: #d4665f;
-  --board-light: #f0d9b5;
-  --board-dark: #b58863;
+  --bg: #f3f5f7;
+  --bg-deep: #e6eaee;
+  --bg-raised: #fafbfc;
+  --panel: #e9eef3;
+  --panel-2: #f6f8fa;
+  --panel-3: #dbe4ed;
+  --line: #b4c6d9;
+  --line-soft: #d5dee6;
+  --text: #2c3034;
+  --text-soft: #4a5056;
+  --muted: #707781;
+  --accent: #2c95fe;
+  --accent-strong: #1976d2;
+  --accent-ink: #ffffff;
+  --blue: #2c95fe;
+  --amber: #c86d38;
+  --red: #a33b32;
+  --green: #3b8b45;
+  --board-light: #edd2af;
+  --board-dark: #b35c30;
   --board-light-last: #f6f669;
   --board-dark-last: #baca44;
   --board-frame: #8b6b50;
@@ -55,9 +51,9 @@
   --piece-detail-on-black: #efe7d7;
   --site-font: var(--capture-font);
   --piece-font: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
-  --site-max: 1240px;
-  --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --header-h: 56px;
+  --site-max: 1680px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --header-h: 78px;
 }

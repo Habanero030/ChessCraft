@@ -1,6 +1,9 @@
-// Renders a move tree as nested notation: the first child of a node continues
-// the line, and every other child becomes an indented parenthesised variation.
+// ChessBase-style notation view. Every alternative move is indented under the
+// move it replaces, coloured by depth, and keeps its own move numbers. The
+// first child of a node remains the main line.
 import { pathTo } from './tree.js';
+
+const NAGS = { 1: '!', 2: '?', 3: '!!', 4: '??', 5: '!?', 6: '?!' };
 
 const escapeHtml = (value) => String(value)
   .replace(/&/g, '&amp;')
@@ -8,47 +11,76 @@ const escapeHtml = (value) => String(value)
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
-function moveHtml(node, currentId, pathIds, startOfLine) {
+function moveRow(node, currentId, pathIds, collapsed, isFirst) {
   const number = Math.ceil(node.ply / 2);
-  const prefix = node.color === 'w' ? `${number}.` : (startOfLine ? `${number}...` : '');
-  const classes = ['tree-move'];
+  const prefix = node.color === 'w' ? `${number}.` : `${number}...`;
+  const classes = ['cb-move'];
   if (node.id === currentId) classes.push('current');
   if (pathIds.has(node.id)) classes.push('on-path');
-  const nags = (node.nags || []).map((nag) => ({ 1: '!', 2: '?', 3: '!!', 4: '??', 5: '!?', 6: '?!' }[nag] || '')).join('');
+  const nags = (node.nags || []).map((nag) => NAGS[nag] || '').join('');
   const comment = node.comment
-    ? `<span class="tree-comment" title="${escapeHtml(node.comment)}">${escapeHtml(node.comment)}</span>`
+    ? `<span class="cb-comment">${escapeHtml(node.comment)}</span>`
     : '';
-
-  let html = `<span class="tree-item">${prefix ? `<span class="tree-num">${prefix}</span>` : ''}<button type="button" class="${classes.join(' ')}" data-node="${node.id}">${escapeHtml(node.san)}${nags}</button>${comment}</span>`;
-
-  for (const variation of node.children.slice(1)) {
-    html += `<span class="tree-variation"><span class="tree-paren" aria-hidden="true">(</span>${lineHtml(variation, currentId, pathIds)}<span class="tree-paren" aria-hidden="true">)</span></span>`;
-  }
-  return html;
+  const extra = node.parent ? node.parent.children.length - 1 : node.children.length - 1;
+  const toggle = extra > 0
+    ? `<button type="button" class="cb-branch-toggle" data-toggle="${node.id}" title="Show or hide ${extra} variation${extra === 1 ? '' : 's'}" aria-label="Toggle ${extra} variations">${collapsed.has(node.id) ? `+${extra}` : '−'}</button>`
+    : '';
+  return `<div class="cb-note-row${isFirst ? ' first' : ''}" data-node-row="${node.id}">
+    <span class="cb-move-no">${prefix}</span>
+    <button type="button" class="${classes.join(' ')}" data-node="${node.id}" aria-current="${node.id === currentId ? 'true' : 'false'}">${escapeHtml(node.san)}${nags ? `<span class="cb-nag">${nags}</span>` : ''}</button>
+    ${toggle}${comment}
+  </div>`;
 }
 
-function lineHtml(firstNode, currentId, pathIds) {
+function renderLine(firstNode, currentId, pathIds, collapsed, depth) {
   if (!firstNode) return '';
   let html = '';
   let cursor = firstNode;
   let first = true;
   while (cursor) {
-    html += `${html ? ' ' : ''}${moveHtml(cursor, currentId, pathIds, first)}`;
+    html += moveRow(cursor, currentId, pathIds, collapsed, first);
+    if (!collapsed.has(cursor.id)) {
+      for (const variation of cursor.children.slice(1)) {
+        html += `<div class="cb-variation" style="--branch-depth:${depth + 1}">
+          ${renderLine(variation, currentId, pathIds, collapsed, depth + 1)}
+        </div>`;
+      }
+    }
     cursor = cursor.children[0] || null;
     first = false;
   }
   return html;
 }
 
-export function moveTreeHtml(root, currentNode) {
+export function notationTreeHtml(root, currentNode, collapsed = new Set()) {
   if (!root || !root.children.length) {
-    return '<div class="empty-state">No moves yet. Play one on the board to begin.</div>';
+    return '<div class="cb-empty">No moves yet. Play one on the board to begin.</div>';
   }
   const pathIds = new Set(pathTo(currentNode).map((node) => node.id));
-  const currentId = currentNode ? currentNode.id : null;
-  const main = lineHtml(root.children[0], currentId, pathIds);
-  const extras = root.children.slice(1)
-    .map((node) => `<span class="tree-variation"><span class="tree-paren" aria-hidden="true">(</span>${lineHtml(node, currentId, pathIds)}<span class="tree-paren" aria-hidden="true">)</span></span>`)
-    .join(' ');
-  return `<div class="tree-list">${main}${extras ? ` ${extras}` : ''}</div>`;
+  let html = '';
+  if (root.children.length > 1 && !collapsed.has(root.id)) {
+    for (const variation of root.children.slice(1)) {
+      html += `<div class="cb-variation root-variation" style="--branch-depth:1">
+        ${renderLine(variation, currentNode?.id, pathIds, collapsed, 1)}
+      </div>`;
+    }
+  }
+  html += renderLine(root.children[0], currentNode?.id, pathIds, collapsed, 0);
+  return `<div class="cb-notation-tree" role="tree">${html}</div>`;
 }
+
+// Used after keyboard navigation so the selected move stays visible and
+// focusable, matching the way ChessBase follows the current move.
+export function focusCurrentMove(container, nodeId) {
+  if (!container) return;
+  const buttons = container.querySelectorAll('.cb-move');
+  buttons.forEach((button) => {
+    button.tabIndex = button.dataset.node === nodeId ? 0 : -1;
+  });
+  const current = container.querySelector(`.cb-move[data-node="${CSS.escape(nodeId || '')}"]`);
+  if (current) current.scrollIntoView({ block: 'nearest' });
+  return current;
+}
+
+// Backwards compatibility for the studies/chapters page.
+export const moveTreeHtml = notationTreeHtml;

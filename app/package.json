@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/tree.test.mjs && node --test tests/cbh/cbh.test.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

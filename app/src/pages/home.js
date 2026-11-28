@@ -18,15 +18,14 @@ document.getElementById('home').innerHTML = `
   <section class="hero">
     <div class="hero-copy">
       <p class="eyebrow">Your chess, your pace</p>
-      <h1>Study deeply.<br /><em>Analyse clearly.</em><br />Play freely.</h1>
+      <h1>Open games.<br /><em>Analyse deeply.</em><br />Save everything.</h1>
       <p class="hero-lead">
-        A quiet corner for the parts of chess that make you better: guided studies,
-        a deep analysis board, and anonymous games whenever you want them.
+        A ChessBase-inspired browser workspace for opening PGN databases, building
+        nested variation trees, and exporting clean PGN files.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="${href('study/')}">Open a study <span aria-hidden="true">→</span></a>
-        <a class="btn" href="${href('analysis/')}">Analyse a position</a>
-        <a class="btn btn-ghost" href="${href('play/')}">Find a game</a>
+        <a class="btn btn-primary" href="${href('analysis/')}">Open the database <span aria-hidden="true">→</span></a>
+        <a class="btn" href="${href('study/')}">Browse studies</a>
       </div>
       <div class="hero-stats">
         <div class="stat"><strong>${chapters}</strong><span>Study chapters</span></div>
@@ -62,12 +61,6 @@ document.getElementById('home').innerHTML = `
         <h3>Analysis board</h3>
         <p>Build nested variations, add comments, set up positions from FEN and export the whole tree as a PGN file.</p>
         <div class="card-meta"><span class="pill">Deep dive</span><span>PGN ready</span></div>
-      </a>
-      <a class="card" href="${href('play/')}">
-        <div class="card-art" aria-hidden="true"></div>
-        <h3>Anonymous play</h3>
-        <p>Pair with another open tab, play a friend beside you, or warm up against the computer.</p>
-        <div class="card-meta"><span class="pill">Play</span><span>No account needed</span></div>
       </a>
     </div>
   </section>

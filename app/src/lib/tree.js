@@ -132,6 +132,37 @@ export function uciPath(root, node) {
   return pathTo(node).map((item) => item.uci).filter(Boolean);
 }
 
+// Keyboard navigation helpers. The main line is always children[0], so the
+// remaining children are the variations of the move that is currently shown.
+export function nextSibling(node) {
+  if (!node || !node.parent) return null;
+  const siblings = node.parent.children;
+  const at = siblings.indexOf(node);
+  return at >= 0 ? siblings[at + 1] || null : null;
+}
+
+export function prevSibling(node) {
+  if (!node || !node.parent) return null;
+  const siblings = node.parent.children;
+  const at = siblings.indexOf(node);
+  return at > 0 ? siblings[at - 1] : null;
+}
+
+export function siblingIndex(node) {
+  if (!node || !node.parent) return 0;
+  return Math.max(0, node.parent.children.indexOf(node));
+}
+
+export function siblingCount(node) {
+  return node && node.parent ? node.parent.children.length : 0;
+}
+
+export function lastLineNode(node) {
+  let cursor = node || null;
+  while (cursor && cursor.children.length) cursor = cursor.children[0];
+  return cursor;
+}
+
 // Storage format: a plain nested object, with no parent links so it can be
 // written to localStorage as JSON.
 export function storeTree(root) {
@@ -198,7 +229,7 @@ function moveTextFrom(node, startOfLine) {
       : ((first && startOfLine) || afterVariation ? `${number}...` : '');
     const nags = (cursor.nags || []).map((nag) => NAG_SYMBOLS[nag] || '').filter(Boolean).join('');
     const comment = cursor.comment ? ` {${String(cursor.comment).replace(/[{}]/g, '')}}` : '';
-    text += `${text ? ' ' : ''}${prefix}${cursor.san}${nags}${comment}`;
+    text += `${text ? ' ' : ''}${prefix}${prefix ? ' ' : ''}${cursor.san}${nags}${comment}`;
 
     // Alternatives to this move belong after it. Only the move actually
     // written in this line emits them, so a variation never repeats them.
@@ -234,9 +265,12 @@ export function exportPgn(root, headers = {}) {
     if (/^[A-Za-z][A-Za-z0-9_]*$/.test(key) && value !== '' && value != null) fields[key] = value;
   }
 
-  const headerLines = Object.entries(fields).map(([key, value]) => `[${key} "${String(value).replace(/"/g, '')}"]`);
+  const quote = (value) => String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const headerLines = Object.entries(fields).map(([key, value]) => `[${key} "${quote(value)}"]`);
+  const rootComment = root.comment ? `{${String(root.comment).replace(/[{}]/g, '')}} ` : '';
   const moves = moveTextFrom(root.children[0] || null, true);
-  return `${headerLines.join('\n')}\n\n${moves}${fields.Result !== '*' ? ` ${fields.Result}` : ''}\n`.trim() + '\n';
+  const result = fields.Result !== '*' ? ` ${fields.Result}` : '';
+  return `${headerLines.join('\n')}\n\n${rootComment}${moves}${result}\n`.trim() + '\n';
 }
 
 function tokenizePgn(text) {
@@ -286,10 +320,10 @@ function tokenizePgn(text) {
 export function importPgn(text) {
   if (!text || !text.trim()) throw new Error('Paste a PGN first.');
   const headers = {};
-  const headerRe = /^\[\s*([A-Za-z][A-Za-z0-9_]*)\s+"([^"]*)"\s*\]/gm;
+  const headerRe = /^\[\s*([A-Za-z][A-Za-z0-9_]*)\s+"((?:\\.|[^"\\])*)"\s*\]/gm;
   let match = headerRe.exec(text);
   while (match) {
-    headers[match[1]] = match[2];
+    headers[match[1]] = match[2].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
     match = headerRe.exec(text);
   }
   const body = text.replace(/^\[[^\n]*\]\s*$/gm, ' ');
@@ -334,4 +368,50 @@ export function importPgn(text) {
   }
   if (!made) throw new Error('No moves were found in that PGN.');
   return { root, headers, moves: made };
+}
+
+// Split a multi-game PGN file into its tag-block groups. A new header block
+// only starts after a line that was not itself a tag, so comments containing
+// brackets do not split a game accidentally.
+export function splitPgnGames(text) {
+  const normalized = String(text || '').replace(/\r\n?/g, '\n');
+  const chunks = [];
+  let current = [];
+  let hasBody = false;
+  for (const line of normalized.split('\n')) {
+    const isTag = /^\s*\[[A-Za-z][A-Za-z0-9_]*\s+"/.test(line);
+    if (isTag && hasBody) {
+      chunks.push(current.join('\n'));
+      current = [];
+      hasBody = false;
+    }
+    current.push(line);
+    if (line.trim() && !isTag) hasBody = true;
+  }
+  if (current.length) chunks.push(current.join('\n'));
+  return chunks.map((chunk) => chunk.trim()).filter(Boolean);
+}
+
+export function importPgnGames(text) {
+  const chunks = splitPgnGames(text);
+  if (!chunks.length) throw new Error('That PGN file is empty.');
+  const games = [];
+  const errors = [];
+  chunks.forEach((chunk, index) => {
+    try {
+      const result = importPgn(chunk);
+      games.push({ ...result, index, pgn: chunk });
+    } catch (error) {
+      errors.push(`Game ${index + 1}: ${error.message || 'could not be read'}`);
+    }
+  });
+  if (!games.length) throw new Error(errors[0] || 'No games could be read from that PGN.');
+  return { games, errors, count: games.length };
+}
+
+export function exportPgnGames(games) {
+  return games
+    .map((game) => exportPgn(game.root, game.headers).trim())
+    .filter(Boolean)
+    .join('\n\n') + '\n';
 }

@@ -1,4 +1,4 @@
-import{h as T}from"./main-DRTJFZhE.js";import{r as g,w as b,C as y,a as A}from"./storage-DiYrGQzg.js";import{f as I,s as B}from"./studies-B21qsE2_.js";import{l as D,p as F,r as G,s as x,m,c as S,d as R,i as W,a as f,e as Y,b as j,f as H,g as k,t as U,n as q,h as O}from"./pgn-file-CSioU9w3.js";const X=g("study.customChapters",[]);let d=g("study.customChapters2",X),u=g("study.trees2",{});const N=g("study.notes2",{});let c=E(),i=null,o=null,e=null,h=null;document.getElementById("study").innerHTML=`
+import{h as T}from"./main-DW2hwFR4.js";import{r as g,w as b,C as y,a as A}from"./storage-DiYrGQzg.js";import{f as I,s as B}from"./studies-B21qsE2_.js";import{l as D,p as F,r as G,s as x,m,c as S,d as R,i as W,a as f,e as Y,b as j,f as H,g as k,t as U,n as q,h as O}from"./pgn-file-DbyPX5P8.js";const X=g("study.customChapters",[]);let d=g("study.customChapters2",X),u=g("study.trees2",{});const N=g("study.notes2",{});let c=E(),i=null,o=null,e=null,h=null;document.getElementById("study").innerHTML=`
   <div class="section-head">
     <div>
       <p class="eyebrow">Learn a line</p>

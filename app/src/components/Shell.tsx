@@ -1,67 +1,157 @@
 import { useState } from 'react';
 import { href } from '../lib/route.js';
 
-export type PageKey = 'home' | 'study' | 'play' | 'analysis';
+export type PageKey = 'home' | 'study' | 'analysis';
 
-const links: { key: PageKey; label: string; icon: string; path: string }[] = [
-  { key: 'play', label: 'Play', icon: '♟', path: 'play/' },
-  { key: 'study', label: 'Studies', icon: '▤', path: 'study/' },
-  { key: 'analysis', label: 'Analysis', icon: '⌁', path: 'analysis/' },
+const tabs: { key: PageKey; label: string; path: string }[] = [
+  { key: 'home', label: 'Start', path: 'home/' },
+  { key: 'analysis', label: 'Database', path: 'analysis/' },
+  { key: 'study', label: 'Studies', path: 'study/' },
 ];
 
-export function Shell({ page, children }: { page: PageKey; children: React.ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+type Menu = 'File' | 'Edit' | 'View' | 'Database' | 'Notation' | 'Board' | 'Help';
 
-  const nav = links.map((item) => (
-    <a
-      key={item.key + item.path}
-      className="nav-link"
-      href={href(item.path)}
-      aria-current={page === item.key ? 'page' : undefined}
-    >
-      <span aria-hidden="true">{item.icon}</span> {item.label}
-    </a>
-  ));
+const menus: Record<Menu, { label: string; command?: string; href?: string }[]> = {
+  File: [
+    { label: 'New game', command: 'new' },
+    { label: 'Open PGN / CBH…', command: 'open' },
+    { label: 'Recent files', command: 'recent' },
+    { label: '—' },
+    { label: 'Save PGN…', command: 'save' },
+    { label: 'Save all games…', command: 'save-all' },
+    { label: 'Copy PGN to clipboard', command: 'copy-pgn' },
+  ],
+  Edit: [
+    { label: 'Copy FEN', command: 'copy-fen' },
+    { label: 'Copy game', command: 'copy-game' },
+    { label: 'Delete move', command: 'delete-move' },
+    { label: 'Make main line', command: 'promote' },
+  ],
+  View: [
+    { label: 'Flip board', command: 'flip' },
+    { label: 'Game list', command: 'toggle-games' },
+    { label: 'Openings book', command: 'toggle-book' },
+    { label: 'Full notation', command: 'toggle-notation' },
+  ],
+  Database: [
+    { label: 'New database', command: 'new' },
+    { label: 'Open database…', command: 'open' },
+    { label: 'Export all games as PGN…', command: 'save-all' },
+  ],
+  Notation: [
+    { label: 'Next move', command: 'next' },
+    { label: 'Previous move', command: 'previous' },
+    { label: 'First position', command: 'first' },
+    { label: 'Last position', command: 'last' },
+  ],
+  Board: [
+    { label: 'Flip board', command: 'flip' },
+    { label: 'Enter move…', command: 'enter-move' },
+    { label: 'Load FEN…', command: 'load-fen' },
+  ],
+  Help: [
+    { label: 'Keyboard shortcuts', command: 'shortcuts' },
+    { label: 'About ChessCraft', command: 'about' },
+  ],
+};
+
+const menuNames = Object.keys(menus) as Menu[];
+
+function runCommand(command?: string) {
+  if (!command) return;
+  window.dispatchEvent(new CustomEvent('chesscraft:command', { detail: command }));
+}
+
+export function Shell({ page, children }: { page: PageKey; children: React.ReactNode }) {
+  const [openMenu, setOpenMenu] = useState<Menu | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
     <>
-      <header className="site-header" id="header">
-        <div className="header-inner">
-          <a className="brand" href={href('home/')} aria-label="ChessCraft home">
-            <span className="brand-mark" aria-hidden="true">♞</span>
-            <span>chesscraft</span>
-          </a>
-          <nav className="main-nav" aria-label="Main navigation">{nav}</nav>
-          <span className="header-spacer" />
-          <a className="header-action" href={href('play/')}>
-            Anonymous play <span aria-hidden="true">→</span>
-          </a>
+      <header className="cb-app-header">
+        <div className="cb-titlebar">
+          <div className="cb-app-brand">
+            <span className="cb-app-mark" aria-hidden="true">♞</span>
+            <span>ChessCraft</span>
+            <span className="cb-app-edition">Database 16</span>
+          </div>
+          <nav className="cb-window-tabs" aria-label="Open windows">
+            {tabs.map((tab) => (
+              <a
+                key={tab.key}
+                className={`cb-window-tab${page === tab.key ? ' active' : ''}`}
+                href={href(tab.path)}
+                aria-current={page === tab.key ? 'page' : undefined}
+              >
+                {tab.label}
+              </a>
+            ))}
+          </nav>
+          <div className="cb-title-actions" aria-hidden="true">
+            <span>—</span><span>□</span><span>×</span>
+          </div>
+        </div>
+
+        <div className="cb-menubar" onMouseLeave={() => setOpenMenu(null)}>
+          <div className="cb-menus">
+            {menuNames.map((name) => (
+              <div className="cb-menu" key={name}>
+                <button
+                  type="button"
+                  className={`cb-menu-trigger${openMenu === name ? ' open' : ''}`}
+                  onClick={() => setOpenMenu((current) => (current === name ? null : name))}
+                  onMouseEnter={() => openMenu && setOpenMenu(name)}
+                  aria-expanded={openMenu === name}
+                >
+                  {name}
+                </button>
+                {openMenu === name && (
+                  <div className="cb-menu-popup" role="menu">
+                    {menus[name].map((item, index) => item.label === '—'
+                      ? <div className="cb-menu-separator" key={`sep-${index}`} />
+                      : (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          key={item.label}
+                          onClick={() => { runCommand(item.command); setOpenMenu(null); }}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="cb-quickbar">
+            <button type="button" title="New game" onClick={() => runCommand('new')}>New</button>
+            <button type="button" title="Open PGN / CBH" onClick={() => runCommand('open')}>Open</button>
+            <button type="button" title="Save PGN" onClick={() => runCommand('save')}>Save</button>
+            <span className="cb-quick-sep" />
+            <button type="button" title="Flip board" onClick={() => runCommand('flip')}>⇅</button>
+          </div>
           <button
-            className="menu-toggle"
             type="button"
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
+            className="cb-mobile-toggle"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((value) => !value)}
           >
             ☰
           </button>
-          {menuOpen && (
-            <nav className="mobile-menu" aria-label="Mobile navigation">
-              {nav}
+          {mobileOpen && (
+            <nav className="cb-mobile-nav" aria-label="Mobile navigation">
+              {tabs.map((tab) => <a key={tab.key} href={href(tab.path)}>{tab.label}</a>)}
             </nav>
           )}
         </div>
       </header>
+
       {children}
-      <footer className="site-footer" id="footer">
-        <div className="footer-inner">
-          <span>ChessCraft · a place to study, analyse and play chess</span>
-          <span className="row wrap">
-            <a href={href('study/')}>Studies</a>
-            <a href={href('analysis/')}>Analysis</a>
-            <a href={href('play/')}>Play</a>
-          </span>
-        </div>
+
+      <footer className="cb-app-status">
+        <span>ChessCraft · database, notation and analysis</span>
+        <span>Drag a .pgn or a CBH file set onto the window to open it</span>
       </footer>
     </>
   );

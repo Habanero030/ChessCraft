@@ -3,7 +3,7 @@
 // whichever folder Craft Anything serves the build from.
 export function siteRoot() {
   const path = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
-  return /\/(study|play|analysis|home)$/.test(path) ? '../' : './';
+  return /\/(study|analysis|home)$/.test(path) ? '../' : './';
 }
 
 export function href(path) {

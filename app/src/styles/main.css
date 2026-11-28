@@ -568,19 +568,19 @@ svg {
 
 .piece.white {
   color: var(--piece-white);
-  stroke: var(--piece-white-stroke);
 }
 
 .piece.black {
   color: var(--piece-black);
-  stroke: var(--piece-black-stroke);
 }
 
-.piece.white svg {
+.piece.white .piece-svg {
+  stroke: var(--piece-white-stroke);
   filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.38));
 }
 
-.piece.black svg {
+.piece.black .piece-svg {
+  stroke: var(--piece-black-stroke);
   filter: drop-shadow(0 1.5px 1px rgba(0, 0, 0, 0.5));
 }
 

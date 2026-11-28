@@ -45,10 +45,10 @@
   --coord-on-dark: #f0d9b5;
   --piece-white: #faf9f6;
   --piece-white-stroke: #2e2a26;
-  --piece-black: #26241f;
-  --piece-black-stroke: #efe7d7;
+  --piece-black: #171412;
+  --piece-black-stroke: #33251d;
   --piece-detail-on-white: #2e2a26;
-  --piece-detail-on-black: #efe7d7;
+  --piece-detail-on-black: #c7b49b;
   --site-font: var(--capture-font);
   --piece-font: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;
   --site-max: 1680px;

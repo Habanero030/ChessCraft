@@ -54,7 +54,7 @@ function renderLine(firstNode, currentId, pathIds, collapsed, depth) {
 
 export function notationTreeHtml(root, currentNode, collapsed = new Set()) {
   if (!root || !root.children.length) {
-    return '<div class="cb-empty">No moves yet. Play one on the board to begin.</div>';
+    return '<div class="cb-empty">No moves yet.</div>';
   }
   const pathIds = new Set(pathTo(currentNode).map((node) => node.id));
   let html = '';

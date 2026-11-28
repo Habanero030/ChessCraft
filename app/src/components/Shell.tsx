@@ -73,7 +73,6 @@ export function Shell({ page, children }: { page: PageKey; children: React.React
           <div className="cb-app-brand">
             <span className="cb-app-mark" aria-hidden="true">♞</span>
             <span>ChessCraft</span>
-            <span className="cb-app-edition">Database 16</span>
           </div>
           <nav className="cb-window-tabs" aria-label="Open windows">
             {tabs.map((tab) => (
@@ -87,9 +86,6 @@ export function Shell({ page, children }: { page: PageKey; children: React.React
               </a>
             ))}
           </nav>
-          <div className="cb-title-actions" aria-hidden="true">
-            <span>—</span><span>□</span><span>×</span>
-          </div>
         </div>
 
         <div className="cb-menubar" onMouseLeave={() => setOpenMenu(null)}>
@@ -148,11 +144,6 @@ export function Shell({ page, children }: { page: PageKey; children: React.React
       </header>
 
       {children}
-
-      <footer className="cb-app-status">
-        <span>ChessCraft · database, notation and analysis</span>
-        <span>Drag a .pgn or a CBH file set onto the window to open it</span>
-      </footer>
     </>
   );
 }

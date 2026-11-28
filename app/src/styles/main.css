@@ -1454,12 +1454,6 @@ select {
   color: #8b5a2b;
 }
 
-.cb-app-edition {
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--muted);
-}
-
 .cb-window-tabs {
   display: flex;
   align-self: stretch;
@@ -1496,13 +1490,6 @@ select {
   color: #174e82;
   font-weight: 600;
   box-shadow: 0 -2px 4px rgb(44 72 100 / 8%) inset;
-}
-
-.cb-title-actions {
-  display: flex;
-  gap: 7px;
-  color: #6c7a88;
-  font-size: 11px;
 }
 
 .cb-menubar {
@@ -1631,17 +1618,6 @@ select {
   padding: 6px 8px;
   color: #244b73;
   text-decoration: none;
-}
-
-.cb-app-status {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 12px;
-  background: #e6ebf0;
-  border-top: 1px solid #b8c8d7;
-  color: #637181;
-  font-size: 11px;
 }
 
 .page {
@@ -1923,14 +1899,6 @@ select {
   font-size: 12px;
   font-weight: 700;
   color: #2c4054;
-}
-
-.cb-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #3ba24b;
-  box-shadow: 0 0 0 2px #d7ecd9;
 }
 
 .cb-game-result {
@@ -2314,16 +2282,7 @@ select {
   resize: vertical;
 }
 
-.cb-key-help {
-  padding: 5px 8px;
-  background: #e8edf2;
-  border-top: 1px solid #c8d4df;
-  color: #6b7784;
-  font-size: 10px;
-}
-
-.cb-empty,
-.cb-hint {
+.cb-empty {
   padding: 10px;
   color: var(--muted);
   font-size: 11px;
@@ -2445,10 +2404,6 @@ button.cb-book-row:hover {
   border-radius: 8px;
   background: rgb(255 255 255 / 94%);
   color: #244b73;
-}
-
-.cb-drop-icon {
-  font-size: 34px;
 }
 
 .cb-dialog-backdrop {
@@ -2587,14 +2542,9 @@ button.cb-book-row:hover {
     min-height: 480px;
   }
 
-  .cb-app-status span:last-child {
-    display: none;
-  }
 }
 
 @media (max-width: 560px) {
-  .cb-app-edition,
-  .cb-title-actions,
   .cb-quickbar {
     display: none;
   }

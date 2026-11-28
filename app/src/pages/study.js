@@ -75,7 +75,6 @@ document.getElementById('study').innerHTML = `
       <section class="panel">
         <div class="panel-head"><h2 id="line-title">Moves</h2><span class="pill pill-accent" id="move-count"></span></div>
         <div class="panel-body tight"><div class="moves" id="moves-list"></div></div>
-        <div class="panel-footer small muted">Click a move to jump there. Play another move from an earlier point to nest a variation.</div>
       </section>
 
       <section class="panel">
@@ -98,9 +97,8 @@ document.getElementById('study').innerHTML = `
       </section>
 
       <section class="panel">
-        <div class="panel-head"><h3>About this chapter</h3></div>
+        <div class="panel-head"><h3>Chapter</h3></div>
         <div class="panel-body">
-          <p id="chapter-about"></p>
           <div class="stat-line"><span>Study</span><span id="chapter-study"></span></div>
           <div class="stat-line"><span>Moves</span><span id="chapter-moves"></span></div>
           <div class="stat-line"><span>Position</span><span class="mono" id="chapter-fen-short"></span></div>
@@ -220,8 +218,6 @@ function renderMoves() {
 }
 
 function renderInfo() {
-  $('chapter-about').textContent =
-    'Follow the main line, play an earlier move to fork a variation, or promote any move back to the main line.';
   $('chapter-study').textContent = current.studyTitle || 'Your chapters';
   $('chapter-moves').textContent = String(countNodes(root));
   $('chapter-fen-short').textContent = cursor.fen.split(' ').slice(0, 4).join(' ');

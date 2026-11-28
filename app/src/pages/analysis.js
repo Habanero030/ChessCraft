@@ -79,7 +79,6 @@ document.getElementById('analysis').innerHTML = `
     <section class="cb-center">
       <div class="cb-board-header">
         <div class="cb-game-heading">
-          <span class="cb-live-dot" aria-hidden="true"></span>
           <span id="game-title">New game</span>
           <span class="cb-game-result" id="game-result"></span>
         </div>
@@ -112,7 +111,7 @@ document.getElementById('analysis').innerHTML = `
         <label for="san-input">Move</label>
         <input class="cb-input" id="san-input" autocomplete="off" spellcheck="false" placeholder="Type SAN, e.g. Nf3" />
         <button type="button" id="play-san-btn" class="cb-button-primary">Enter</button>
-        <span class="cb-move-status" id="analysis-status" role="status" aria-live="polite">Play a move, or type one in the move box.</span>
+        <span class="cb-move-status" id="analysis-status" role="status" aria-live="polite"></span>
       </div>
     </section>
 
@@ -135,9 +134,6 @@ document.getElementById('analysis').innerHTML = `
           <label for="analysis-comment">Comment</label>
           <textarea class="cb-input" id="analysis-comment" rows="3" placeholder="Comment for this move…"></textarea>
         </div>
-        <div class="cb-key-help">
-          ← → moves · ↑ ↓ variations · 1–9 choose variation · Home/End ends · Ctrl+S save
-        </div>
       </div>
 
       <div class="cb-tab-panel" data-panel="book">
@@ -146,14 +142,12 @@ document.getElementById('analysis').innerHTML = `
           <span class="cb-pill" id="book-count"></span>
         </div>
         <div class="cb-book" id="book-moves"></div>
-        <p class="cb-hint">Statistics are calculated from the games currently loaded in this database window.</p>
       </div>
 
       <div class="cb-tab-panel" data-panel="headers">
         <div class="cb-header-grid">
           ${HEADER_KEYS.map((key) => `<label>${key}<input class="cb-input" data-header="${key}" maxlength="120" /></label>`).join('')}
         </div>
-        <p class="cb-hint">These values are written into the PGN tags when you save.</p>
       </div>
 
       <div class="cb-tab-panel" data-panel="pgn">
@@ -172,7 +166,7 @@ document.getElementById('analysis').innerHTML = `
   </div>
 
   <div class="cb-drop-overlay" id="drop-overlay" hidden>
-    <div><span class="cb-drop-icon">📂</span><strong>Drop PGN or ChessBase files to open</strong><span>.pgn · .cbh + companions · .2cbh</span></div>
+    <div><strong>Drop files to open</strong><span>.pgn · .cbh + companions</span></div>
   </div>
 
   <div class="cb-dialog-backdrop" id="cb-dialog" hidden>
@@ -195,7 +189,7 @@ function setStatus(text, kind = '') {
 function simpleStatus(text, kind = '') {
   setStatus(text, kind);
   statusTimer = setTimeout(() => {
-    setStatus('Play a move, or type one in the move box.');
+    setStatus('');
   }, 3600);
 }
 
@@ -247,7 +241,7 @@ function renderRecent() {
   const recent = readStore('analysis.recent', []);
   $('recent-list').innerHTML = recent.length
     ? recent.map((name) => `<button type="button" data-recent="${escapeHtml(name)}" title="${escapeHtml(name)}">${escapeHtml(name)}</button>`).join('')
-    : '<span class="cb-hint">Opened files appear here.</span>';
+    : '';
 }
 
 function renderGameList() {
